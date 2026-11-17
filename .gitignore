@@ -1,0 +1,40 @@
+# Raw data (large genome/ENCODE files; ~1 GB, exceeds GitHub limits)
+data/
+
+# Claude Code local files (but share the project skills with the team)
+claude/
+.claude/*
+!.claude/skills/
+
+# Large genomic file types anywhere in the repo
+*.fa
+*.fa.gz
+*.fasta
+*.2bit
+*.tar.gz
+
+# Generated pipeline outputs (rebuild with the steps in README.md)
+ctcf_binding_7_leadtrail*.txt
+reg_region_seqs.txt
+negative_ctcf_sites.txt
+neg_ctcf_sites_7bp_flanks.txt
+deep_dnashape_input.txt
+*data_with_dna_shapes.txt
+shape_data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
