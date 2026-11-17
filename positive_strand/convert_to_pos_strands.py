@@ -1,8 +1,20 @@
-# ==========================================
-# CONFIGURATION: Set your file paths here
-# ==========================================
-INPUT_FILEPATH = "..\\ctcf_binding_7_leadtrail.txt"   # Replace with your input file path
-OUTPUT_FILEPATH = "ctcf_binding_7_leadtrail_pos.txt" # Replace with your desired output file path
+"""Step 2: orient every positive site so the motif reads 5'->3' (motif orientation).
+
+Input:  ctcf_binding_7_leadtrail.txt          (genomic orientation, from step 1)
+Output: positive_strand/ctcf_binding_7_leadtrail_pos.txt
+
+Sites on the '-' strand are reverse-complemented (including their flanks).
+The 'strand' column keeps the ORIGINAL genomic strand, so it is still possible to
+map back to the genome; the 'sequence' column is now in motif orientation.
+
+Negatives are oriented the same way in
+non_binding_samples_ctcf/get_neg_site_seqs_with-7bp_flanks.py, so both classes match.
+"""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+INPUT_FILEPATH = HERE.parent / "ctcf_binding_7_leadtrail.txt"
+OUTPUT_FILEPATH = HERE / "ctcf_binding_7_leadtrail_pos.txt"
 
 
 def reverse_complement(seq):
@@ -13,34 +25,21 @@ def reverse_complement(seq):
 
 def process_genomic_file(input_path, output_path):
     with open(input_path, "r") as infile, open(output_path, "w") as outfile:
-        # Read and write the header line
         header = infile.readline()
         if not header:
             return
         outfile.write(header)
 
-        # Parse column positions dynamically from the header
         header_cols = header.strip().split("\t")
-        try:
-            strand_idx = header_cols.index("strand")
-            seq_idx = header_cols.index("sequence")
-        except ValueError as e:
-            raise ValueError(f"Could not find 'strand' or 'sequence' columns in the header: {header_cols}") from e
+        strand_idx = header_cols.index("strand")
+        seq_idx = header_cols.index("sequence")
 
-        # Process each data row
         for line in infile:
             if not line.strip():
-                continue  # Skip empty lines
-            
+                continue
             cols = line.strip().split("\t")
-            strand = cols[strand_idx]
-            sequence = cols[seq_idx]
-
-            # If on the negative strand, compute reverse complement and flip strand to positive
-            if strand == "-":
-                cols[seq_idx] = reverse_complement(sequence)
-                cols[strand_idx] = "+"
-
+            if cols[strand_idx] == "-":
+                cols[seq_idx] = reverse_complement(cols[seq_idx])
             outfile.write("\t".join(cols) + "\n")
 
 

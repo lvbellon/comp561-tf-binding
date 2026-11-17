@@ -1,136 +1,70 @@
-# import urllib.request
-# import json
-# import ssl
+"""Step 1: extract every CTCF site from factorbookMotifPos with 7 bp flanks.
 
-# input_file = 'factorbookMotifPos.txt'
-# output_file = 'ctcf_binding_7_leadtrail.txt'
+Output: ctcf_binding_7_leadtrail.txt (repo root)
+Columns: chrom, start, end, score, strand, sequence
 
-# def reverse_complement(seq):
-#     translat = str.maketrans('ATCGatcgNn', 'TAGCtagcNn')
-#     return seq.translate(translat)[::-1]
+The sequence is written in GENOMIC (+ strand) orientation. Orienting each
+site by its motif strand happens once, in positive_strand/convert_to_pos_strands.py.
+(Previously both scripts reverse-complemented '-' sites, which cancelled out.)
 
-# # def fetch_ucsc_sequence(chrom, start, end):
-# #     """Fetches genomic sequence from UCSC hg19 REST API online."""
-# #     url = f"https://api.genome.ucsc.edu/getData/sequence?genome=hg19;chrom={chrom};start={start};end={end}"
-# #     try:
-# #         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-# #         with urllib.request.urlopen(req) as response:
-# #             data = json.loads(response.read().decode())
-# #             return data.get('dna', None)
-# #     except Exception as e:
-# #         print(f"Error fetching {chrom}:{start}-{end} -> {e}")
-# #         return None
-
-# def fetch_ucsc_sequence(chrom, start, end):
-#     """Fetches genomic sequence from UCSC hg19 REST API online with bypassed SSL check."""
-#     url = f"https://api.genome.ucsc.edu/getData/sequence?genome=hg19;chrom={chrom};start={start};end={end}"
-    
-#     # Create an unverified SSL context to fix certificate errors
-#     context = ssl._create_unverified_context()  # <--- Add this
-    
-#     try:
-#         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-#         with urllib.request.urlopen(req, context=context) as response:  # <--- Pass context here
-#             data = json.loads(response.read().decode())
-#             return data.get('dna', None)
-#     except Exception as e:
-#         print(f"Error fetching {chrom}:{start}-{end} -> {e}")
-#         return None
-
-# count = 0
-# with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
-#     fout.write("chrom\tstart\tend\tscore\tstrand\tsequence\n")
-    
-#     for line in fin:
-#         if not line.strip():
-#             continue
-#         parts = line.strip().split()
-#         if len(parts) < 7:
-#             continue
-        
-#         chrom, start_str, end_str, name, score, strand = parts[1], parts[2], parts[3], parts[4], parts[5], parts[6]
-        
-#         if name.upper() == 'CTCF':
-#             orig_start = int(start_str)
-#             orig_end = int(end_str)
-            
-#             # Add 7 nucleotides to leading and trailing flanks for fetching sequence
-#             fetch_start = orig_start - 7
-#             fetch_end = orig_end + 7
-            
-#             # Fetch sequence online using expanded coordinates
-#             seq = fetch_ucsc_sequence(chrom, fetch_start, fetch_end)
-#             if not seq:
-#                 continue
-                
-#             # Handle negative strand reverse complement
-#             if strand == '-':
-#                 seq = reverse_complement(seq)
-            
-#             # Treat repeats (lowercase) and non-repeats (uppercase) the same
-#             seq = seq.upper()
-            
-#             # Save the ORIGINAL start and end values to the file
-#             fout.write(f"{chrom}\t{orig_start}\t{orig_end}\t{score}\t{strand}\t{seq}\n")
-#             count += 1
-
-#             # Print progress every 50 rows so you know it's running
-#             if count % 50 == 0:
-#                 print(f"Processed {count} CTCF entries...")
-
-# print(f"Done! Extracted {count} CTCF entries online into {output_file}")
-
-
-
-
+The 7 bp flanks are needed by Deep DNAshape, which uses context around each base.
+"""
+import gzip
+from pathlib import Path
 
 from twobitreader import TwoBitFile
 
-# Load the local .2bit file (instant and tiny footprint)
-genome = TwoBitFile('hg19.2bit')
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
 
-input_file = 'factorbookMotifPos.txt'
-output_file = 'ctcf_binding_7_leadtrail.txt'
+GENOME_FILE = DATA / "hg19.2bit"  # https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit
+INPUT_FILE = DATA / "factorbookMotifPos.txt.gz"
+OUTPUT_FILE = ROOT / "ctcf_binding_7_leadtrail.txt"
+TF_NAME = "CTCF"
+FLANK = 7
 
-def reverse_complement(seq):
-    translat = str.maketrans('ATCGatcgNn', 'TAGCtagcNn')
-    return seq.translate(translat)[::-1]
 
-count = 0
-with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
-    fout.write("chrom\tstart\tend\tscore\tstrand\tsequence\n")
-    
-    for line in fin:
-        if not line.strip():
-            continue
-        parts = line.strip().split()
-        if len(parts) < 7:
-            continue
-        
-        chrom, start_str, end_str, name, score, strand = parts[1], parts[2], parts[3], parts[4], parts[5], parts[6]
-        
-        if name.upper() == 'CTCF':
-            orig_start = int(start_str)
-            orig_end = int(end_str)
-            
-            fetch_start = orig_start - 7
-            fetch_end = orig_end + 7
-            
+def open_text(path):
+    path = Path(path)
+    return gzip.open(path, "rt") if path.suffix == ".gz" else open(path)
+
+
+def main():
+    genome = TwoBitFile(str(GENOME_FILE))
+    count = skipped = 0
+    with open_text(INPUT_FILE) as fin, open(OUTPUT_FILE, "w") as fout:
+        fout.write("chrom\tstart\tend\tscore\tstrand\tsequence\n")
+        for line in fin:
+            parts = line.strip().split()
+            if len(parts) < 7:
+                continue
+            chrom, start_str, end_str, name, score, strand = parts[1:7]
+            if name.upper() != TF_NAME:
+                continue
+
+            start, end = int(start_str), int(end_str)
+            fetch_start, fetch_end = start - FLANK, end + FLANK
+            if fetch_start < 0:
+                skipped += 1
+                continue
             try:
-                # TwoBitFile uses 0-based indexing just like BED format
+                # TwoBitFile uses 0-based, half-open coordinates like BED
                 seq = genome[chrom][fetch_start:fetch_end]
             except KeyError:
+                skipped += 1
                 continue
-                
-            if strand == '-':
-                seq = reverse_complement(seq)
-            
-            seq = seq.upper()
-            
-            fout.write(f"{chrom}\t{orig_start}\t{orig_end}\t{score}\t{strand}\t{seq}\n")
+            if len(seq) != fetch_end - fetch_start:  # ran off the chromosome end
+                skipped += 1
+                continue
+
+            # Lower case (repeats) and upper case are treated the same
+            fout.write(f"{chrom}\t{start}\t{end}\t{score}\t{strand}\t{seq.upper()}\n")
             count += 1
-            
-            if count % 1000 == 0:
+            if count % 10000 == 0:
                 print(f"Processed {count} rows...")
 
-print(f"Done! Extracted {count} CTCF entries locally in seconds into {output_file}")
+    print(f"Done! Wrote {count} {TF_NAME} sites to {OUTPUT_FILE} (skipped {skipped}).")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,19 +1,26 @@
+"""Step 9: add the Deep DNAshape predictions as columns of the site table.
+
+Usage (from the repo root), once per class:
+    python integrate_shapes_into_df.py pos
+    python integrate_shapes_into_df.py neg
+"""
 import os
+import sys
 import pandas as pd
 from contextlib import ExitStack
 
-# --- CONFIGURATION ---
-DATA_FILE = "ctcf_binding_7_leadtrail.txt"  # Replace with your main data filename/path
-PREDS_FOLDER = "deep_dna_shape_preds"
-OUTPUT_FILE = "data_with_dna_shapes.txt"
-
-DATA_FILE = "positive_strand\\ctcf_binding_7_leadtrail_pos.txt"  # Replace with your main data filename/path
-PREDS_FOLDER = "positive_strand\\shape_data"
-OUTPUT_FILE = "positive_strand\\data_with_dna_shapes.txt"
-
-DATA_FILE = "non_binding_samples_ctcf\\neg_ctcf_sites_7bp_flanks.txt"  # Replace with your main data filename/path
-PREDS_FOLDER = "non_binding_samples_ctcf\\shape_data"
-OUTPUT_FILE = "non_binding_samples_ctcf\\data_with_dna_shapes.txt"
+# --- CONFIGURATION: (data file, Deep DNAshape output folder, output file) ---
+CONFIGS = {
+    "pos": ("positive_strand/ctcf_binding_7_leadtrail_pos_filtered.txt",
+            "positive_strand/shape_data",
+            "positive_strand/data_with_dna_shapes.txt"),
+    "neg": ("non_binding_samples_ctcf/neg_ctcf_sites_7bp_flanks.txt",
+            "non_binding_samples_ctcf/shape_data",
+            "non_binding_samples_ctcf/data_with_dna_shapes.txt"),
+}
+if len(sys.argv) != 2 or sys.argv[1] not in CONFIGS:
+    sys.exit(__doc__)
+DATA_FILE, PREDS_FOLDER, OUTPUT_FILE = CONFIGS[sys.argv[1]]
 
 # List of shape files and their corresponding output prefixes
 shape_configs = [
@@ -35,7 +42,7 @@ shape_configs = [
 def main():
     print("Loading main data file...")
     # Adjust sep='\t' if your file uses spaces or commas (e.g., sep=r'\s+')
-    df_main = pd.read_csv(DATA_FILE, sep=None, engine='python')
+    df_main = pd.read_csv(DATA_FILE, sep='\t')
     
     shape_file_paths = [os.path.join(PREDS_FOLDER, f[0]) for f in shape_configs]
     shape_prefixes = [f[1] for f in shape_configs]
@@ -62,6 +69,12 @@ def main():
                     mid_vals = vals # Fallback if line is unexpectedly short
                 
                 shape_data[prefix].append(mid_vals)
+
+    # Row i of every shape file must belong to row i of the data file
+    for prefix, rows in shape_data.items():
+        if len(rows) != len(df_main):
+            raise ValueError(f"{prefix}: {len(rows)} shape rows but {len(df_main)} sites. "
+                             "Was Deep DNAshape run on this exact data file?")
 
     print("Constructing final data frame...")
     
