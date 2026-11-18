@@ -13,9 +13,8 @@ Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP
 ## Branches
 | Branch | What |
 |---|---|
-| `main` | Original upload (old pipeline). Not used anymore |
-| `project2-motif-orientation` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline |
-| `exp/1-probing`, `exp/2-residual-shape` (builds on exp 1), `exp/3-dnashape-comparison`, `exp/4-core-vs-flanks`, `exp/5-counterfactuals` | One branch per experiment, all built on `project2-motif-orientation` |
+| `main` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline (merged from `project2-motif-orientation`, PR #2) |
+| `exp/1-probing`, `exp/2-residual-shape` (builds on exp 1), `exp/3-dnashape-comparison`, `exp/4-core-vs-flanks`, `exp/5-counterfactuals` | One branch per experiment, all built on `main`. Merge each into `main` with a merge commit (not squash) when it is done |
 
 ## Data and pipeline
 - Inputs in `orig_data/` (hg19.2bit, factorbookMotifPos.txt, factorbookMotifPwm.txt, GM12878 .bed), outputs in `ctcf_data/`. Neither is in git.
