@@ -34,6 +34,7 @@ pip install torch transformers scikit-learn pandas matplotlib twobitreader
 python experiments/exp1-probing/prepare_probe_data.py --n-per-class 5000 --context 100
 python experiments/exp1-probing/embed.py --model LongSafari/hyenadna-medium-160k-seqlen-hf
 python experiments/exp1-probing/probe.py --model-tag hyenadna-medium-160k-seqlen-hf
+python experiments/exp1-probing/probe_mlp.py --model-tag hyenadna-medium-160k-seqlen-hf --layers 2   # robustness check
 ```
 
 | Script | What it does |
@@ -41,6 +42,7 @@ python experiments/exp1-probing/probe.py --model-tag hyenadna-medium-160k-seqlen
 | `prepare_probe_data.py` | Samples sites, extracts core ±`context` bp windows in motif orientation, **checks the central 29 bp match the pipeline sequence**, collects Deep DNAshape targets |
 | `embed.py` | Per-position hidden states of every layer, for the forward strand **and** the reverse complement (see below). Saves only the 15 core positions, float16 |
 | `probe.py` | Ridge regression per layer / shape feature, R² on held-out chromosomes, plus 2 baselines. Writes `results/<model>/probe_r2.csv` and `probe_r2_by_layer.png` |
+| `probe_mlp.py` | Robustness check: non-linear (MLP) probe next to ridge on the same rows. Writes `results/<model>/probe_mlp_vs_ridge.csv` |
 
 Disk: about 150 MB per layer for 10,000 sites with d_model = 256. Set the environment variable `CTCF_CACHE` to keep caches outside the repo (e.g. outside OneDrive); otherwise they go to `cache/` here (git-ignored).
 
@@ -64,10 +66,39 @@ Planted signals with known answers, to check position alignment:
 | shape = base to the left | 0.00 | 0.79 | 0.79 | Left context flows in |
 | shape = base to the right | 0.00 | **0.00** | **0.76** | Causal model is blind to the right; the RC half fixes it |
 
+## Results (HyenaDNA-medium, 5,000 sites per class)
+
+Files: `results/hyenadna-medium-160k-seqlen-hf-n5000/` (`probe_r2.csv`, `probe_r2_by_layer.png`, `probe_mlp_vs_ridge.csv`).
+10,000 sites (5,000 bound, 5,000 unbound), core ± 100 bp, 7,813 training sites, R² on the test chromosomes
+chr6 + chr7 (1,026 sites × 15 positions). Embedding took 14 min on a laptop CPU.
+
+![R² per layer](results/hyenadna-medium-160k-seqlen-hf-n5000/probe_r2_by_layer.png)
+
+| Feature | Best layer | Ridge (linear) | MLP (non-linear), layer 2 | k-mer lookup | fwd only, best layer |
+|---|---|---|---|---|---|
+| MGW | 2 | 0.954 | 0.985 | 0.935 | 0.47 |
+| ProT | 1 | 0.980 | 0.992 | 0.986 | 0.77 |
+| Roll | 2 | 0.864 | 0.993 | 0.982 | 0.72 |
+| HelT | 2 | 0.797 | 0.993 | 0.991 | 0.66 |
+| Opening | 2 | 0.969 | 0.987 | 0.976 | 0.87 |
+| Stagger | 1 | 0.968 | 0.989 | 0.977 | 0.65 |
+| Buckle | 2 | 0.952 | 0.987 | 0.950 | 0.47 |
+| Slide | 2 | 0.942 | 0.991 | 0.979 | 0.83 |
+| Rise | 2 | 0.898 | 0.987 | 0.973 | 0.66 |
+| Shift | 2 | 0.875 | 0.993 | 0.985 | 0.74 |
+| Stretch | 2 | 0.854 | 0.971 | 0.927 | 0.44 |
+| Tilt | 2 | 0.819 | 0.993 | 0.990 | 0.68 |
+| Shear | 1 | 0.999 | 0.998 | 0.999 | 1.00 (trivial: layer 0 already 0.99) |
+
+**Findings**
+1. **HyenaDNA encodes DNA shape.** A linear probe reads all 13 features with R² 0.80–1.00; layer 0 (no context) is near 0 for most, so the information comes from context.
+2. **Shape lives in the early layers**: every feature peaks at layer 1 or 2, then declines with depth.
+3. **Both sides of the context are needed**: forward-only embeddings (HyenaDNA is causal) lose a lot, e.g. MGW 0.95 → 0.47. Embedding the reverse complement fixes it.
+4. **A non-linear probe reads shape almost completely**: MLP R² 0.97–0.99 for every feature, as good as or better than the local k-mer lookup. The linear probe underestimates what is in the embeddings, mostly for the step features (Tilt +0.17, HelT +0.20, Roll +0.13).
+
+**Limitations:** one model (HyenaDNA-medium) and one TF (CTCF); Deep DNAshape values are predictions, not measured shape;
+the k-mer lookup shows Deep DNAshape is itself almost a function of the local 5–6 bases.
+
 ## Status
-| Step | Status |
-|---|---|
-| Code | Written, tested on synthetic data (table above) |
-| `prepare_probe_data.py` on real data | ✅ Tested: 4,000 sites, 215 bp windows, 0 mismatches against hg19 |
-| `embed.py` | Next. HyenaDNA-medium is slow on CPU: use Colab (GPU) or start with `--model LongSafari/hyenadna-tiny-1k-seqlen-hf` |
-| `probe.py` | After `embed.py` |
+Done on 5,000 sites per class. A 20,000-per-class run was embedded (cache `cache-n20000`) but stopped for lack of memory
+before probing; the 5,000-per-class results are the ones used for the report.
