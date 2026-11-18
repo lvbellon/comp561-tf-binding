@@ -59,4 +59,11 @@ Planted: MGW at core +5 and Roll at −20 (upstream) separate bound from unbound
 SHAP's two highest positions were exactly MGW @ +5 and Roll @ −20.
 
 ## Status
-Code written and tested. Waiting on the main pipeline; then Deep DNAshape must be run once more on this experiment's 129 bp windows.
+| Step | Status |
+|---|---|
+| Code | Written, tested on synthetic data (table above) |
+| `make_windows.py` on real data | ✅ Tested: 20,000 windows of 129 bp, 0 mismatches against hg19, 0 with N |
+| Deep DNAshape on `cache/deep_dnashape_input.txt` | **Next** (Colab, same notebook as the main pipeline). The windows are already in motif orientation, so no conversion afterwards |
+| `core_vs_flanks.py` | After Deep DNAshape |
+
+Reference from `baseline/log_reg_baseline.py` (core only, 15 bp): shape ROC-AUC 0.939. The "core" row of the region ablation should land close to it.

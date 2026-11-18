@@ -27,6 +27,7 @@ Usage (from the repo root):
   python experiments/exp4-core-vs-flanks/core_vs_flanks.py
 """
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -37,10 +38,12 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import ctcf_dataset as ds  # noqa: E402  (split and constants shared with the baseline)
 CORE, PAD = 15, 7
-TEST_CHROMS = {"chr6", "chr7"}
-VAL_CHROMS = {"chr8", "chr9", "chrX"}
-C_GRID = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 1.0]
+TEST_CHROMS, VAL_CHROMS = ds.TEST_CHROMS, ds.VAL_CHROMS
+C_GRID = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 1.0, 10.0]
 DIST_BINS = [(1, 10), (11, 25), (26, 50)]
 
 # Deep DNAshape output file name -> feature name (as in integrate_shapes_into_df.py)
