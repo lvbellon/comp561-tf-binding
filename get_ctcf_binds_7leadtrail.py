@@ -22,7 +22,10 @@ def reverse_complement(seq):
 
 count = 0
 with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
-    fout.write("chrom\tstart\tend\tscore\tstrand\tsequence (positive strand)\n")
+    # sequence is in MOTIF orientation: '-' sites are reverse-complemented (below),
+    # so the CTCF motif reads the same direction in every row. 'strand' keeps the
+    # original genomic strand.
+    fout.write("chrom\tstart\tend\tscore\tstrand\tsequence\n")
     
     for line in fin:
         if not line.strip():
@@ -43,8 +46,9 @@ with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
 
             seq = chrom_seq[fetch_start:fetch_end]
                 
-            # if strand == '-':
-            #     seq = reverse_complement(seq)
+            # motif orientation: flip sites whose motif is on the '-' strand
+            if strand == '-':
+                seq = reverse_complement(seq)
             
             seq = seq.upper()
             

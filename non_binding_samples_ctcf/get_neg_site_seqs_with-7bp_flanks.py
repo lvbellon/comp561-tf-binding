@@ -15,9 +15,14 @@ output_file = args.output
 
 genome = TwoBitFile(genome_path)
 
+def reverse_complement(seq):
+    translat = str.maketrans('ATCGatcgNn', 'TAGCtagcNn')
+    return seq.translate(translat)[::-1]
+
 count = 0
 with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
-    fout.write("chrom\tstart\tend\tscore\tsequence\n")
+    # same layout as the positives: sequence in MOTIF orientation, 'strand' = best PWM strand
+    fout.write("chrom\tstart\tend\tscore\tstrand\tsequence\n")
     
     for i, line in enumerate(fin):
         if i == 0:
@@ -25,10 +30,11 @@ with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
         if not line.strip():
             continue
         parts = line.strip().split()
-        if len(parts) < 4:
-            continue
-        
-        chrom, start_str, end_str, score = parts[0], parts[1], parts[2], parts[3]
+        if len(parts) < 5:
+            raise ValueError("negative_ctcf_sites.txt needs a 'strand' column: "
+                             "re-run process_reg_regions_for_negatives.py")
+
+        chrom, start_str, end_str, score, strand = parts[0], parts[1], parts[2], parts[3], parts[4]
         
         orig_start = int(start_str)
         orig_end = int(end_str)
@@ -44,8 +50,12 @@ with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
         seq = chrom_seq[fetch_start:fetch_end]
                     
         seq = seq.upper()
-        
-        fout.write(f"{chrom}\t{orig_start}\t{orig_end}\t{score}\t{seq}\n")
+
+        # motif orientation: flip windows whose best PWM match is on the '-' strand
+        if strand == '-':
+            seq = reverse_complement(seq)
+
+        fout.write(f"{chrom}\t{orig_start}\t{orig_end}\t{score}\t{strand}\t{seq}\n")
         count += 1
         
         if count % 1000 == 0:

@@ -113,7 +113,11 @@ for i in range(len(reg_region_df)):
     
     # 4. Take the MAX between forward and reverse complement scores element-wise
     scores = np.maximum(scores_fwd, scores_rev)
-    
+
+    # Remember WHICH strand scored best, so get_neg_site_seqs_with_7bp_flanks.py can
+    # put the negative in motif orientation (same as the positives)
+    strands = np.where(scores_fwd >= scores_rev, "+", "-")
+
     # 5. Vectorized coordinate generation
     n_scores = len(scores)
     starts = start + np.arange(n_scores)
@@ -125,6 +129,7 @@ for i in range(len(reg_region_df)):
         "start": starts,
         "end": ends,
         "score": scores,
+        "strand": strands,
     })
     all_results.append(region_df)
 

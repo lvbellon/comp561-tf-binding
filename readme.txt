@@ -1,4 +1,15 @@
-#get sequences for ctcf binding spots with 7 leading and trailing BPs. All on the positive strand
+#MOTIF ORIENTATION:
+#  every sequence (positives AND negatives) is in motif orientation: sites whose CTCF motif is on the
+#  '-' strand are reverse-complemented, so the motif reads the same direction in every row.
+#  positives: get_ctcf_binds_7leadtrail.py uses the Factorbook strand
+#  negatives: non_binding_samples_ctcf/process_reg_regions_for_negatives.py saves the best-scoring PWM strand
+#             (new 'strand' column), non_binding_samples_ctcf/get_neg_site_seqs_with-7bp_flanks.py flips the '-' ones
+#  Run every command from the repo root. Inputs go in orig_data/, outputs in ctcf_data/ (both ignored by git).
+#  -> after this change, re-run everything below, including Deep DNAshape for both classes.
+#  -> the negative file has one extra column (strand), so the notebook now reads the sequence at column 5
+#     and the shapes from column 6.
+
+#get sequences for ctcf binding spots with 7 leading and trailing BPs, in motif orientation
 
 python get_ctcf_binds_7leadtrail.py --genome "orig_data/hg19.2bit" --input "orig_data/factorbookMotifPos.txt" --output "ctcf_data/ctcf_binding_7_leadtrail.txt"
 
@@ -42,4 +53,4 @@ python integrate_shapes_into_df.py --data "ctcf_data\neg_ctcf_sites_7bp_flanks.t
 python positive_strand/get_reg_region_containment_mask.py --input "ctcf_data/ctcf_binding_7_leadtrail.txt" --regions "orig_data/wgEncodeRegTfbsClusteredV3.GM12878.merged.bed" --output "ctcf_data/ctcf_binding_7_leadtrail_pos_in_reg_region_mask.txt"
 
 
-Run baseline/log_reg1_baseline.ipynb
+Run baseline/log_reg1_baseline.ipynb (open it from inside baseline/: it reads ..\ctcf_data\)
