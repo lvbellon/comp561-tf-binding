@@ -42,6 +42,7 @@ Run Experiment 1's `prepare_probe_data.py` and `embed.py` first (this script reu
 ```bash
 python experiments/exp2-residual-shape/residual_shape.py --model-tag hyenadna-medium-160k-seqlen-hf
 python experiments/exp2-residual-shape/nonlinear_check.py --model-tag hyenadna-medium-160k-seqlen-hf --layer 2   # robustness check
+python experiments/exp2-residual-shape/diagnostics.py --model-tag hyenadna-medium-160k-seqlen-hf --layer 2       # follow-up checks
 ```
 
 Options: `--layer` (default: best layer on the validation chromosomes), `--pca 256`, `--folds 5`, `--n-boot 1000`.
@@ -69,7 +70,8 @@ Options: `--layer` (default: best layer on the validation chromosomes), `--pca 2
 ## Outputs (`results/<model>/`)
 
 `layer_selection.csv`, `probe_r2_test.csv`, `classifiers.csv`, `deltas.csv`, `classifiers_roc_auc.png` (forest plot of ROC-AUC with 95% CIs);
-from `nonlinear_check.py`: `nonlinear_classifiers.csv`, `nonlinear_deltas.csv`.
+from `nonlinear_check.py`: `nonlinear_classifiers.csv`, `nonlinear_deltas.csv`;
+from `diagnostics.py`: `diagnostics_models.csv`, `diagnostics_deltas.csv`, `diagnostics_by_class.csv`.
 
 ## Validated on synthetic data (HyenaDNA-tiny)
 
@@ -116,7 +118,27 @@ Files: `results/hyenadna-medium-160k-seqlen-hf-n5000/`. Layer 2 was picked on th
 1. **Shape adds nothing on top of HyenaDNA embeddings** with logistic regression or an MLP: all differences ≈ 0, CIs include 0.
 2. **The binding information in shape is the part HyenaDNA already has:** predicted shape alone (F, 0.920) is as good as real shape (E, 0.918).
 3. **Gradient boosting is the exception, and the weakest model on embeddings** (0.906 vs 0.924): trees use 256 PCA dimensions poorly, and shape features are easier for them, so its gain mostly recovers what it lost. The best model with shape (0.925) is no better than the best without (0.924).
-4. **Residual shape alone (D) predicts binding above chance (0.758)** but adds nothing next to the embeddings. Likely explanation (not yet checked): the residual still depends on the sequence (e.g. the probe errs more on strong-motif, mostly bound, sequences), so its information is already available through the embeddings.
+4. **Residual shape alone (D) predicts binding above chance (0.758)** but adds nothing next to the embeddings. Checked with `diagnostics.py` (below): the residual is mostly sequence information the *linear* probe could not extract (57% of it is explained by one-hot sequence), so it is redundant with sequence and embeddings.
+
+**Follow-up checks** (`diagnostics.py`, same sites and split)
+
+| Model, trained on the same 7,813 sites | ROC-AUC [95% CI] |
+|---|---|
+| A HyenaDNA embeddings | 0.924 [0.907, 0.938] |
+| S one-hot sequence, 15 bp core | 0.920 [0.903, 0.936] |
+| P PWM score | 0.901 [0.882, 0.919] |
+| D residual shape only | 0.758 [0.729, 0.786] |
+| M residual *magnitude* only (13 mean \|residual\| values) | 0.618 [0.585, 0.651] |
+| S+R sequence + residual shape | 0.919 [0.903, 0.935] |
+
+| Paired difference | ΔROC-AUC [95% CI] |
+|---|---|
+| A − S: embeddings vs plain sequence on the same sites | +0.004 [−0.003, +0.010] |
+| S+R − S: does the residual add to plain sequence? | −0.001 [−0.007, +0.006] |
+| D − M: specific residual values vs probe error size | +0.140 [+0.099, +0.184] |
+
+- On the same sites, **HyenaDNA embeddings are no better than one-hot sequence** (the gap to the baseline's 0.940 comes from its 17× larger training set).
+- Why D works: not because the probe errs more on bound sites (probe R² bound 0.854 vs unbound 0.878; mean |residual| 0.033 vs 0.035; magnitude alone only 0.618). The residual is still **a function of sequence**: a linear model on one-hot core ± 7 bp explains 57% of it on test, and D's score correlates with the PWM score (Spearman 0.45). It carries some motif signal, so it predicts binding alone, but adds nothing to sequence (S+R − S ≈ 0) or to the embeddings (C − C0 ≈ 0).
 
 **Conclusion:** for CTCF, DNA shape is redundant with what HyenaDNA learns from sequence. This matches the baseline,
 where shape adds only +0.004 ROC-AUC on top of one-hot sequence.
