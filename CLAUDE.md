@@ -42,8 +42,8 @@ Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP
 | LogReg sequence + shape | 0.944 | 0.934 | 0.871 |
 
 Shape alone is as good as sequence alone, but adds little on top of it for a linear model. That is the
-project's central question; Experiment 2 tests it properly. Note: best C hit the top of the grid (10) —
-extend `C_GRID` before final numbers.
+project's central question; Experiment 2 tests it properly. C grid goes up to 100; results are the same
+as with a grid up to 10 (regularization barely matters here).
 
 ## Experiments (see each branch's `experiments/<name>/README.md`)
 | # | Branch | Status |
