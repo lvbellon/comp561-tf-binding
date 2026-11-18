@@ -22,6 +22,7 @@ Usage (from the repo root):
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -31,9 +32,12 @@ from sklearn.metrics import r2_score
 from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
-CORE = 15
-TEST_CHROMS = {"chr6", "chr7"}
-VAL_CHROMS = {"chr8", "chr9", "chrX"}          # not needed by RidgeCV (it uses efficient leave-one-out); kept out of training
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import ctcf_dataset as ds  # noqa: E402  (split and constants shared with the baseline)
+CORE = ds.CORE
+TEST_CHROMS = ds.TEST_CHROMS
+VAL_CHROMS = ds.VAL_CHROMS    # not needed by RidgeCV (it uses efficient leave-one-out); kept out of training
 ALPHAS = np.logspace(-1, 5, 7)
 ONEHOT_K = 3                   # +/-3 bp window for the one-hot baseline
 
