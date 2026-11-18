@@ -14,6 +14,8 @@ for negatives the PWM score used to pick them, so it would leak the label.
 
 Set the environment variable CTCF_ROOT to use data in another folder
 (default: the repo root, i.e. ctcf_data/ and orig_data/ next to this file).
+Set CTCF_CACHE to keep the (large) experiment caches in another folder, e.g. outside
+OneDrive (default: experiments/<name>/cache/ inside the repo, ignored by git).
 """
 import os
 import re
@@ -34,6 +36,13 @@ VAL_CHROMS = {"chr8", "chr9", "chrX"}
 FLANK, CORE = 7, 15
 META = ["chrom", "start", "end", "strand", "sequence"]
 SHAPE_COL = re.compile(r"^(shear|stretch|stagger|buckle|prot|opening|mgw|shift|slide|rise|tilt|roll|helt)_\d+$")
+
+
+def cache_dir(experiment_dir):
+    """Cache folder for an experiment: $CTCF_CACHE/<experiment name> if set, else <experiment>/cache."""
+    experiment_dir = Path(experiment_dir)
+    base = os.environ.get("CTCF_CACHE")
+    return Path(base) / experiment_dir.name if base else experiment_dir / "cache"
 
 
 def reverse_complement(seq):
