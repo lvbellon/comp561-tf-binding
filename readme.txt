@@ -65,3 +65,8 @@ python positive_strand/get_reg_region_containment_mask.py --input "ctcf_data/ctc
 
 
 Run baseline/log_reg1_baseline.ipynb (open it from inside baseline/: it reads ..\ctcf_data\)
+
+#full baseline: same sites and split as the notebook, plus a PWM-score baseline and ROC-AUC / PR-AUC
+#with 95% confidence intervals (writes baseline/baseline_results.csv)
+
+python baseline/log_reg_baseline.py
