@@ -21,7 +21,8 @@ A **probe** = a simple model trained to read a property out of embeddings.
 
 ## Notes
 - Data uses hg19, HyenaDNA was pretrained on hg38. Not a problem: the model sees only the sequence.
-- The current windows are 29 bp (15 bp core + 7 bp flanks). This is short context for a language model; consider extracting longer windows (e.g. 200 bp) for embeddings and probing only the central 15 positions.
+- Context: the language model sees core ± 100 bp (215 bp, `--context`), not only the 29 bp used by Deep DNAshape; only the central 15 positions are probed.
+- Motif orientation (see `CLAUDE.md`): every window reads the motif in the same direction, so core position i is the same motif position in every site. Deep DNAshape is strand-symmetric, so the shape targets are exact in this orientation.
 - Baseline for R²: ridge regression on one-hot k-mer features around each position (shows what a model gets from "local sequence only").
 
 ## How to run
@@ -64,4 +65,9 @@ Planted signals with known answers, to check position alignment:
 | shape = base to the right | 0.00 | **0.00** | **0.76** | Causal model is blind to the right; the RC half fixes it |
 
 ## Status
-Code written and tested on synthetic data. Waiting on the main pipeline (Deep DNAshape re-run) for real results.
+| Step | Status |
+|---|---|
+| Code | Written, tested on synthetic data (table above) |
+| `prepare_probe_data.py` on real data | ✅ Tested: 4,000 sites, 215 bp windows, 0 mismatches against hg19 |
+| `embed.py` | Next. HyenaDNA-medium is slow on CPU: use Colab (GPU) or start with `--model LongSafari/hyenadna-tiny-1k-seqlen-hf` |
+| `probe.py` | After `embed.py` |
