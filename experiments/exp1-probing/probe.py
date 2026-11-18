@@ -152,10 +152,10 @@ def plot(res, path, model_tag):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model-tag", default="hyenadna-medium-160k-seqlen-hf")
-    ap.add_argument("--data", type=Path, default=HERE / "cache" / "probe_data.npz")
+    ap.add_argument("--data", type=Path, default=ds.cache_dir(HERE) / "probe_data.npz")
     args = ap.parse_args()
 
-    emb_dir = HERE / "cache" / args.model_tag
+    emb_dir = ds.cache_dir(HERE) / args.model_tag
     info = json.loads((emb_dir / "info.json").read_text())
     d = np.load(args.data)
     n = info["n_sites"]
