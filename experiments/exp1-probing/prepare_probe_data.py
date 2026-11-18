@@ -42,7 +42,7 @@ def main():
     ap.add_argument("--n-per-class", type=int, default=5000)
     ap.add_argument("--context", type=int, default=100, help="bp of context on each side of the 15 bp core")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", type=Path, default=HERE / "cache" / "probe_data.npz")
+    ap.add_argument("--out", type=Path, default=ds.cache_dir(HERE) / "probe_data.npz")
     args = ap.parse_args()
 
     from twobitreader import TwoBitFile  # imported here so --help works without it

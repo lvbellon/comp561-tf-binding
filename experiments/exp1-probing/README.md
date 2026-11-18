@@ -42,7 +42,7 @@ python experiments/exp1-probing/probe.py --model-tag hyenadna-medium-160k-seqlen
 | `embed.py` | Per-position hidden states of every layer, for the forward strand **and** the reverse complement (see below). Saves only the 15 core positions, float16 |
 | `probe.py` | Ridge regression per layer / shape feature, R² on held-out chromosomes, plus 2 baselines. Writes `results/<model>/probe_r2.csv` and `probe_r2_by_layer.png` |
 
-Disk: about 150 MB per layer for 10,000 sites with d_model = 256. `cache/` is git-ignored; it lives inside OneDrive, so use `--n-per-class` smaller or move the repo if space is a problem.
+Disk: about 150 MB per layer for 10,000 sites with d_model = 256. Set the environment variable `CTCF_CACHE` to keep caches outside the repo (e.g. outside OneDrive); otherwise they go to `cache/` here (git-ignored).
 
 ## Design decisions
 

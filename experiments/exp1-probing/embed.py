@@ -17,11 +17,14 @@ Usage (from the repo root):
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+import ctcf_dataset as ds  # noqa: E402  (cache location)
 CORE = 15
 
 
@@ -32,7 +35,7 @@ def reverse_complement(seq):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="LongSafari/hyenadna-medium-160k-seqlen-hf")
-    ap.add_argument("--data", type=Path, default=HERE / "cache" / "probe_data.npz")
+    ap.add_argument("--data", type=Path, default=ds.cache_dir(HERE) / "probe_data.npz")
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--device", default="auto", help="cpu, cuda, mps or auto")
     ap.add_argument("--limit", type=int, default=None, help="only embed the first N sites (testing)")
@@ -72,7 +75,7 @@ def main():
         return hs                                   # [embedding layer, block 1, ..., block L]
 
     tag = args.model.split("/")[-1]
-    out_dir = HERE / "cache" / tag
+    out_dir = ds.cache_dir(HERE) / tag
     out_dir.mkdir(parents=True, exist_ok=True)
     arrays = None
 
