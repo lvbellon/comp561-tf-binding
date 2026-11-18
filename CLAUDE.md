@@ -48,8 +48,8 @@ as with a grid up to 10 (regularization barely matters here).
 ## Experiments (see each branch's `experiments/<name>/README.md`)
 | # | Branch | Status |
 |---|---|---|
-| 1 Probing: do HyenaDNA embeddings encode shape? | `exp/1-probing` | Code written + tested on synthetic data; `prepare_probe_data.py` tested on real data |
-| 2 Residual shape: does shape the embeddings miss explain binding? | `exp/2-residual-shape` | Code written + tested on synthetic data; needs Exp 1 embeddings |
+| 1 Probing: do HyenaDNA embeddings encode shape? | `exp/1-probing` | **Done** (HyenaDNA-medium, 5,000 sites/class). Yes: linear probe R² 0.80–1.00, MLP probe 0.97–0.99 (≥ local k-mer lookup); peaks at layers 1–2; needs the reverse complement (causal model) |
+| 2 Residual shape: does shape the embeddings miss explain binding? | `exp/2-residual-shape` | **Done** (layer 2). No: embeddings 0.924, + shape 0.925, C − C0 = +0.001 [−0.005, +0.008]; same with an MLP classifier; gradient boosting shows +0.007 but is the weakest model on embeddings (0.906). Shape is redundant with HyenaDNA for CTCF |
 | 3 Pentamer DNAshape vs Deep DNAshape | `exp/3-dnashape-comparison` | Plan only (optional) |
 | 4 Core vs flanks (region ablation + SHAP) | `exp/4-core-vs-flanks` | Code written + tested; `make_windows.py` tested on real data; needs one Deep DNAshape run on its 129 bp windows |
 | 5 Counterfactuals (DiCE) | `exp/5-counterfactuals` | Plan only |
