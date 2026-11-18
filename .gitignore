@@ -1,0 +1,6 @@
+# data is too large for git: keep it locally only
+data/
+orig_data/
+ctcf_data/
+__pycache__/
+.ipynb_checkpoints/

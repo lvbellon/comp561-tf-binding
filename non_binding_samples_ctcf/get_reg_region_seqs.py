@@ -1,10 +1,19 @@
 from twobitreader import TwoBitFile
+import argparse
 
-# Load the local .2bit file (instant and tiny footprint)
-genome = TwoBitFile('../hg19.2bit')
+parser = argparse.ArgumentParser()
 
-input_file = '../wgEncodeRegTfbsClusteredV3.GM12878.merged.bed'
-output_file = 'reg_region_seqs.txt'
+parser.add_argument("--genome", default="orig_data/hg19.2bit")
+parser.add_argument("--input", default="orig_data/wgEncodeRegTfbsClusteredV3.GM12878.merged.bed")
+parser.add_argument("--output", required=True) #ctcf_data/reg_region_seqs.txt
+
+args = parser.parse_args()
+
+genome_path = args.genome
+input_file = args.input
+output_file = args.output
+
+genome = TwoBitFile(genome_path)
 
 count = 0
 with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
@@ -24,15 +33,17 @@ with open(input_file, 'r') as fin, open(output_file, 'w') as fout:
         orig_start = int(start_str)
         orig_end = int(end_str)
         
-        fetch_start = orig_start - 7 #leading flank of 7bp for deep DNAshape
-        fetch_end = orig_end + 7 #trailing flank of 7bp for deep DNAshape
-            
-        try:
-            # TwoBitFile uses 0-based indexing just like BED format
-            seq = genome[chrom][fetch_start:fetch_end]
-            total_len += len(seq) - 14
-        except KeyError:
-            continue
+        # fetch_start = orig_start - 7 #leading flank of 7bp for deep DNAshape
+        # fetch_end = orig_end + 7 #trailing flank of 7bp for deep DNAshape
+
+        chrom_seq = genome[chrom]
+
+        fetch_start = max(0, orig_start - 7) #leading flank of 7bp for deep DNAshape
+        fetch_end = min(len(chrom_seq), orig_end + 7) #trailing flank of 7bp for deep DNAshape
+
+        seq = chrom_seq[fetch_start:fetch_end]
+
+        total_len += orig_end - orig_start
                     
         seq = seq.upper()
         
