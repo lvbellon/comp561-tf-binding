@@ -1,6 +1,36 @@
-# data is too large for git: keep it locally only
+# Data: too large for git, keep it locally only
 data/
 orig_data/
 ctcf_data/
+
+# Claude Code local files (but share the project skills with the team)
+claude/
+.claude/*
+!.claude/skills/
+
+# Large genomic file types anywhere in the repo
+*.fa
+*.fa.gz
+*.fasta
+*.2bit
+*.tar.gz
+
+# Experiment caches (embeddings / windows / shape files can be large)
+experiments/**/cache/
+
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
