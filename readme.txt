@@ -8,6 +8,17 @@
 #  -> after this change, re-run everything below, including Deep DNAshape for both classes.
 #  -> the negative file has one extra column (strand), so the notebook now reads the sequence at column 5
 #     and the shapes from column 6.
+#
+#SHORTCUT (no Deep DNAshape re-run): if you already have the OLD '+' strand files
+#  ctcf_data/pos_data_with_dna_shapes.txt and ctcf_data/neg_data_with_dna_shapes.txt, run
+#
+#      python orient_existing_shapes.py
+#
+#  It writes ctcf_data/pos_data_with_dna_shapes_motif.txt and ctcf_data/neg_data_with_dna_shapes_motif.txt.
+#  This is exact because Deep DNAshape is strand-symmetric (checks/deepdnashape_strand_test.py): for '-' sites
+#  it reverses each shape feature and flips the sign of shear, buckle, shift and tilt. Then rename the two
+#  *_motif.txt files to pos_data_with_dna_shapes.txt / neg_data_with_dna_shapes.txt (keep the old ones
+#  somewhere else) and run baseline/log_reg1_baseline.ipynb. The mask file does not change.
 
 #get sequences for ctcf binding spots with 7 leading and trailing BPs, in motif orientation
 
