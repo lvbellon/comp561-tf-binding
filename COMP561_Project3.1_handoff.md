@@ -39,7 +39,7 @@ Logistics:
 
 | Item | Detail |
 |---|---|
-| Team | User + **Nathan Johnson** (nathan.johnson@mail.mcgill.ca), team of 2 |
+| Team | User + **Nathan Johnson**, team of 2 |
 | Due | **Dec 4, 2026** (extensions possible until Dec 12 on request) |
 | Report | Research-paper format: Introduction, Methodology, Results, Discussion/future work, Bibliography. 5–6 pages (8–10 pages for a team of 3; confirm length for a team of 2) |
 | Grading | Originality/quality of approach **50%**; quality of performance assessment **30%**; presentation **20%** |
