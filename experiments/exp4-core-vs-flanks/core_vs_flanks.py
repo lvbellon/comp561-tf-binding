@@ -218,7 +218,7 @@ def plot_shap(imp, path, flank):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cache", type=Path, default=HERE / "cache")
+    ap.add_argument("--cache", type=Path, default=ds.cache_dir(HERE))
     ap.add_argument("--out-dir", type=Path, default=HERE / "results")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)

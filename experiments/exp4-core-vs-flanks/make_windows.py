@@ -75,7 +75,7 @@ def main():
     ap.add_argument("--n-per-class", type=int, default=10000)
     ap.add_argument("--flank", type=int, default=50)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out-dir", type=Path, default=HERE / "cache")
+    ap.add_argument("--out-dir", type=Path, default=ds.cache_dir(HERE))
     args = ap.parse_args()
 
     from twobitreader import TwoBitFile
