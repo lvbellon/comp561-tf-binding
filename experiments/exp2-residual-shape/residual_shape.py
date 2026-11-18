@@ -36,6 +36,7 @@ Usage (from the repo root, after running Exp 1's prepare_probe_data.py and embed
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -49,10 +50,12 @@ from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
 EXP1_CACHE = HERE.parent / "exp1-probing" / "cache"
-TEST_CHROMS = {"chr6", "chr7"}
-VAL_CHROMS = {"chr8", "chr9", "chrX"}
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import ctcf_dataset as ds  # noqa: E402  (split and constants shared with the baseline)
+TEST_CHROMS, VAL_CHROMS = ds.TEST_CHROMS, ds.VAL_CHROMS
 ALPHAS = np.logspace(-1, 5, 7)
-C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0]
+C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]   # same grid as baseline/log_reg_baseline.py
 
 BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
 

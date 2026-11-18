@@ -17,6 +17,16 @@ Does DNA shape add information for TF binding that the foundation model does not
 | C | Embeddings + residual shape |
 | D | Residual shape only |
 
+## Why this matters (baseline result on `main`)
+
+| Logistic regression (test chr6, chr7) | ROC-AUC |
+|---|---|
+| Sequence | 0.940 |
+| Shape | 0.939 |
+| Sequence + shape | 0.944 |
+
+Shape alone is as good as sequence alone, but adds only +0.004 on top of it: for a linear model, most of the shape information is already in the sequence. This experiment asks the same question for a foundation model, and isolates the part of shape it does **not** have.
+
 ## Interpretation
 
 | Result | Meaning |
@@ -69,4 +79,4 @@ Binding depended on a sequence feature the model can see, plus, in scenario 1 on
 | 2: shape fully derivable from sequence | −0.02 [−0.07, 0.04] | 0.46 (chance) | ✅ no false positive |
 
 ## Status
-Code written and tested on synthetic data. Waiting on the main pipeline (Deep DNAshape re-run) and Experiment 1 for real results.
+Code written and tested on synthetic data. Data on `main` is ready (motif orientation). Next: run Experiment 1's `prepare_probe_data.py` and `embed.py`, then this script.
