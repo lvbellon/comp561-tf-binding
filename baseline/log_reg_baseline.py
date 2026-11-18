@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ctcf_dataset as ds  # noqa: E402
 
 RESULTS_FILE = Path(__file__).resolve().parent / "baseline_results.csv"
-C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0]
+C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]   # 100 added: best C was at the old edge (10)
 N_BOOT = 1000
 SEED = 0
 
