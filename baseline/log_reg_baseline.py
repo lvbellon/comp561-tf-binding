@@ -39,8 +39,8 @@ RESULTS_FILE = Path(__file__).resolve().parent / "baseline_results.csv"
 
 TF_NAME = "CTCF"
 FLANK, CORE = 7, 15
-TEST_CHROMS = {"chr1", "chr8"}
-VAL_CHROMS = {"chr9"}
+TEST_CHROMS = {"chr6", "chr7"}
+VAL_CHROMS = {"chr8", "chr9", "chrX"}
 C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0]
 N_BOOT = 1000
 SEED = 0

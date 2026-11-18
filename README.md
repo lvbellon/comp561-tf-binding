@@ -33,5 +33,5 @@ Python packages: `pandas numpy scikit-learn intervaltree twobitreader` (plus `to
 - **Orientation:** both classes are stored in motif orientation. Positives use the Factorbook strand, negatives the strand where the PWM scores best.
 - **Positives** are restricted to sites inside GM12878 regions, because negatives come only from those regions. Overlapping positives are removed (highest score kept).
 - **Negatives** exclude every known CTCF site (the unfiltered positive file).
-- **Evaluation:** whole chromosomes are held out (test: chr1, chr8; validation: chr9). Never use a random split, because nearby sites leak.
+- **Evaluation:** whole chromosomes are held out (test: chr6, chr7; validation: chr8, chr9, chrX). Never use a random split, because nearby sites leak.
 - `baseline/log_reg1.ipynb` is the first exploration and is superseded by `baseline/log_reg_baseline.py`.
