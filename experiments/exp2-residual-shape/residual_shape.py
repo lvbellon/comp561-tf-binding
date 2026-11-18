@@ -49,11 +49,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
-EXP1_CACHE = HERE.parent / "exp1-probing" / "cache"
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import ctcf_dataset as ds  # noqa: E402  (split and constants shared with the baseline)
 TEST_CHROMS, VAL_CHROMS = ds.TEST_CHROMS, ds.VAL_CHROMS
+EXP1_CACHE = ds.cache_dir(HERE.parent / "exp1-probing")
 ALPHAS = np.logspace(-1, 5, 7)
 C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]   # same grid as baseline/log_reg_baseline.py
 
