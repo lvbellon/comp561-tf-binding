@@ -1,9 +1,23 @@
-# Quick snippet to isolate just the sub-sequences into a pure-string file for Deep DNAshape
-input_file = "ctcf_binding_7_leadtrail.txt"
-pure_seq_file = "deep_dnashape_input.txt"
+# 
+# input_file = "ctcf_binding_7_leadtrail.txt"
+# pure_seq_file = "deep_dnashape_input.txt"
 
-input_file = "positive_strand\\ctcf_binding_7_leadtrail_pos.txt"
-pure_seq_file = "positive_strand\\deep_dnashape_input.txt"
+# input_file = "positive_strand\\ctcf_binding_7_leadtrail_pos.txt"
+# pure_seq_file = "positive_strand\\deep_dnashape_input.txt"
+
+# Quick snippet to isolate just the sub-sequences into a pure-string file for Deep DNAshape
+
+import argparse
+
+parser = argparse.ArgumentParser()
+
+parser.add_argument("--input", required=True)
+parser.add_argument("--output", required=True)
+
+args = parser.parse_args()
+
+input_file = args.input
+pure_seq_file = args.output
 
 with open(input_file, 'r') as fin, open(pure_seq_file, 'w') as fout:
     header = fin.readline() # skip header
