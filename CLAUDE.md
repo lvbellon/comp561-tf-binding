@@ -14,7 +14,7 @@ Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP
 | Branch | What |
 |---|---|
 | `main` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline (merged from `project2-motif-orientation`, PR #2) |
-| `exp/1-probing`, `exp/2-residual-shape` (builds on exp 1), `exp/3-dnashape-comparison`, `exp/4-core-vs-flanks`, `exp/5-counterfactuals` | One branch per experiment, all built on `main`. Merge each into `main` with a merge commit (not squash) when it is done |
+| `exp/1-probing`, `exp/2-residual-shape` (builds on exp 1), `exp/3-dnashape-comparison`, `exp/4-core-vs-flanks`, `exp/5-counterfactuals`, `exp/6-shape-redundancy` | One branch per experiment, all built on `main`. Merge each into `main` with a merge commit (not squash) when it is done |
 
 ## Data and pipeline
 - Inputs in `orig_data/` (hg19.2bit, factorbookMotifPos.txt, factorbookMotifPwm.txt, GM12878 .bed), outputs in `ctcf_data/`. Neither is in git.
@@ -41,7 +41,7 @@ Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP
 | LogReg PWM + shape | 0.943 | 0.933 | 0.867 |
 | LogReg sequence + shape | 0.944 | 0.934 | 0.871 |
 
-Shape alone is as good as sequence alone, but adds little on top of it for a linear model. That is the
+Shape alone is as good as the 15 bp core sequence, but adds little on top of it for a linear model. With the same 29 bp as shape (core + flanks), sequence beats shape (Experiment 6). That is the
 project's central question; Experiment 2 tests it properly. C grid goes up to 100; results are the same
 as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1) gives the same test numbers (accuracy 0.870, ROC-AUC 0.944 on sequence + shape), so the baseline is not "tuned": standardization and C do not matter here.
 
@@ -53,6 +53,7 @@ as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1
 | 3 Pentamer DNAshape vs Deep DNAshape | `exp/3-dnashape-comparison` | Plan only (optional) |
 | 4 Core vs flanks (region ablation + SHAP) | `exp/4-core-vs-flanks` | Code written + tested; `make_windows.py` tested on real data; input built (20,000 × 129 bp windows); waiting for the Deep DNAshape run on them (Laura, Colab) |
 | 5 Counterfactuals (DiCE) | `exp/5-counterfactuals` | **Done** (300 unbound test sites, shape-only logistic regression). Most sites flip with **one** shape value changed (greedy; DiCE median 2), always at motif positions 5–8 (Tilt@6, Shear@7, Shear@5). These are base changes in disguise: shear there is 98–100% set by the base, and the changes push toward the consensus C. Counterfactuals do not resemble real bound sites (10 nearest real sites: bound share 0.29 → 0.32) |
+| 6 Shape redundancy (fair comparison, k-mers, learning curve, PWM thirds) | `exp/6-shape-redundancy` | **Done**. Sequence on the same 29 bp beats shape (−0.004 ROC-AUC). Di + trinucleotides beat shape (+0.007), and shape adds only +0.0006 on top of them: shape encodes neighbouring-base interactions, not new information. No small-data advantage. Shape gain on high-PWM sites (+0.019) is exceeded by di + trinucleotides (+0.030) |
 | CNN (Nathan) | – | Nathan's approach. Feed it motif-oriented data (fair comparison with the baseline); optionally reverse-complement augmentation |
 
 ## Pitfalls
