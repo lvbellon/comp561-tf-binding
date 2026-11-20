@@ -1,0 +1,6 @@
+question,a,b,delta_roc_auc,ci_lo,ci_hi
+Do flank shapes add to core shape?,shape: core + flanks,shape: core,0.002749176469015624,0.001996902741888215,0.0034847266653966506
+Flank shape alone vs core shape,shape: flanks only,shape: core,-0.2603307296932197,-0.2688808069234919,-0.25183390176516335
+Left vs right flank,shape: left flank,shape: right flank,0.03011477399521889,0.019549963962090782,0.040904188284200074
+Do flank shapes add on top of 29 bp sequence + core shape?,seq 29 bp + shape core + flanks,seq 29 bp + shape core,-6.381622539575194e-05,-0.00044554317783792317,0.0003017094367479459
+Does all shape add to 29 bp sequence?,seq 29 bp + shape core + flanks,seq: 29 bp,0.002181845252555603,0.0014232335511767003,0.002923459300477876

@@ -58,12 +58,70 @@ Planted: MGW at core +5 and Roll at −20 (upstream) separate bound from unbound
 
 SHAP's two highest positions were exactly MGW @ +5 and Roll @ −20.
 
+## Results: 7 bp flanks (`core_vs_flanks_7bp.py`, no new Deep DNAshape run)
+
+The main pipeline already computes shape at all 29 positions of each site (core 15 bp + 7 bp on each
+side) but keeps only the core (`integrate_shapes_into_df.py` drops 7 values on each side). This version
+uses the dropped flank values from the raw outputs (`ctcf_data/pos_shape_data/`, `neg_shape_data/`),
+for **all** sites (train 136,326 / test 17,368), with the same split as the baseline.
+
+```bash
+python experiments/exp4-core-vs-flanks/core_vs_flanks_7bp.py --raw ctcf_data   # ~10 min
+```
+
+Check: the core part of the raw files equals the 189 shape values of the main data exactly
+(max difference 0), so rows and positions line up.
+
+Files: `results_7bp/` (`models.csv`, `deltas.csv`, `per_position.csv`, `per_position.png`).
+
+**Region ablation (logistic regression, test chr6 + chr7)**
+
+| Model | Features | Test ROC-AUC | Test accuracy |
+|---|---|---|---|
+| Shape: core (= baseline) | 189 | 0.939 | 0.860 |
+| Shape: left flank (positions 1–7) | 91 | 0.654 | 0.610 |
+| Shape: right flank (positions 23–29) | 91 | 0.624 | 0.589 |
+| Shape: both flanks | 182 | 0.678 | 0.627 |
+| Shape: core + flanks | 371 | 0.941 | 0.864 |
+| Sequence: core (15 bp) | 60 | 0.940 | 0.870 |
+| Sequence: 29 bp | 116 | 0.943 | 0.869 |
+| Sequence 29 bp + shape core | 305 | 0.945 | 0.871 |
+| Sequence 29 bp + shape core + flanks | 487 | 0.945 | 0.870 |
+
+**Paired differences in test ROC-AUC [95% CI]**
+
+| Question | Difference |
+|---|---|
+| Does flank shape add to core shape? | +0.0027 [+0.0020, +0.0035] |
+| Flank shape alone vs core shape | −0.260 [−0.269, −0.252] |
+| Left vs right flank | +0.030 [+0.020, +0.041] |
+| **Does flank shape add on top of 29 bp sequence + core shape?** | **−0.0001 [−0.0004, +0.0003]** |
+| Does all shape (core + flanks) add to 29 bp sequence? | +0.0022 [+0.0014, +0.0029] |
+
+**Shape at one position alone** (all 13 features at that position; window position = motif position + 7)
+
+![per position](results_7bp/per_position.png)
+
+**Findings**
+1. **The information is in the core, at its centre.** Shape at single positions peaks at window positions
+   12–15 (= motif positions 5–8, ROC-AUC 0.71–0.74): the same hotspot the counterfactuals found
+   (Experiment 5). Flank positions reach at most 0.63, and fall off with distance from the core.
+2. **Flank shape adds a little to core shape (+0.003), but nothing once the flank sequence is in the
+   model (−0.0001, CI includes 0).** The flank shape carries flank-sequence information, not extra
+   shape information. Same pattern as Experiments 2 and 6.
+3. The left (upstream) flank is somewhat more informative than the right (+0.03).
+
+**Caveats:** Deep DNAshape (layer 7) computes each position's shape from ±7 bp of sequence, so shape at
+flank positions next to the core partly reflects the core bases. This explains part of the decay with
+distance. The outermost positions are computed with padding (less context). Only 7 bp of flank:
+CTCF's upstream motif module (~20 bp upstream) is outside this window. Longer flanks (the 129 bp plan
+above) are future work.
+
 ## Status
 | Step | Status |
 |---|---|
-| Code | Written, tested on synthetic data (table above) |
+| 7 bp version (`core_vs_flanks_7bp.py`) | **Done** (results above) |
+| 57 bp version: code | Written, tested on synthetic data (table above) |
 | `make_windows.py` on real data | ✅ Tested: 20,000 windows of 129 bp, 0 mismatches against hg19, 0 with N |
-| Deep DNAshape on `cache/deep_dnashape_input.txt` | **Next** (Colab, same notebook as the main pipeline). The windows are already in motif orientation, so no conversion afterwards |
+| Deep DNAshape on `cache/deep_dnashape_input.txt` | Not run (future work). Colab needs `--batch_size 1024` or less on 129 bp windows; 32768 runs out of memory |
 | `core_vs_flanks.py` | After Deep DNAshape |
-
-Reference from `baseline/log_reg_baseline.py` (core only, 15 bp): shape ROC-AUC 0.939. The "core" row of the region ablation should land close to it.
