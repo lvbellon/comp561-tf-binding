@@ -1,0 +1,3 @@
+method,queries,found,valid_flip,median_features_changed,median_l1_change_sd,median_dist_nearest_real_query,median_dist_nearest_real_cf,bound_share_10nn_query,bound_share_10nn_cf,median_core_bases_to_nearest_real_query,median_core_bases_to_nearest_real_cf,seconds
+greedy,300,300,1.0,1.0,1.8401504400282178,6.107558116456538,6.5110690399508035,0.28633333333333333,0.3196666666666667,1.0,1.0,0.2
+dice,300,300,1.0,2.0,4.228186488469078,6.107558116456538,7.164455914187344,0.28633333333333333,0.328,1.0,1.0,1913.7
