@@ -1,0 +1,7 @@
+question,a,b,delta_roc_auc,ci_lo,ci_hi
+Mathelier's 4 shapes (core) added to the PWM score,pwm + 4 shapes,pwm,0.04710634624879151,0.04408496470773422,0.050322123110888156
+Mathelier's 4 shapes (core + flanks) added to the PWM score,pwm + 4 shapes + flanks,pwm,0.047948886180443684,0.044761509841217295,0.0511726666823105
+All 13 Deep DNAshape features vs Mathelier's 4,pwm + 13 shapes + flanks,pwm + 4 shapes + flanks,0.0008960593676411444,0.00011025923564017271,0.001630208402252453
+29 bp sequence added to the PWM score (control),pwm + seq29,pwm,0.04990250472021285,0.046556381688309945,0.0532015432377913
+"Shape vs sequence, same 29 positions",pwm + 13 shapes + flanks,pwm + seq29,-0.0010575591721280198,-0.0019197559404609016,-0.0001653715579146953
+Shape on top of PWM + 29 bp sequence,pwm + seq29 + 13 shapes + flanks,pwm + seq29,-0.001209504776013004,-0.002034931169792162,-0.0003387090611916943
