@@ -1,5 +1,7 @@
 # Data: too large for git, keep it locally only
 data/
+# Colab upload data (notebooks are kept in experiments/<name>/)
+colab/
 orig_data/
 ctcf_data/
 
