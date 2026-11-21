@@ -1,0 +1,8 @@
+question,a,b,delta_roc_auc,ci_lo,ci_hi
+Do the flanks help sequence?,seq full (29 bp),seq core (15 bp),0.0030307436008467636,0.002296453824275316,0.003774327670500663
+Shape vs core sequence (the baseline comparison),shape,seq core (15 bp),-0.0013851999611309562,-0.002653457930796793,-9.045976931667826e-05
+Shape vs sequence with the same 29 bp (fair comparison),shape,seq full (29 bp),-0.00441594356197772,-0.005676923551040694,-0.003275548239582718
+Does shape add to 29 bp sequence?,seq full + shape,seq full (29 bp),0.00216800127555572,0.0015323113147735767,0.0028396977987778377
+Dinucleotides vs shape,seq full + di,shape,0.005918552117322284,0.004698889586906804,0.007148219609615236
+Di + trinucleotides vs shape,seq full + di + tri,shape,0.006745842457451134,0.005433908801006471,0.008006892576456709
+Does shape add to di + trinucleotides?,seq full + di + tri + shape,seq full + di + tri,0.0005845433641099573,0.0002301899555287368,0.0009916635316883165
