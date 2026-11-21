@@ -19,6 +19,7 @@ claude/
 
 # Experiment caches (embeddings / windows / shape files can be large)
 experiments/**/cache/
+experiments/**/final_cache/
 
 # Python
 __pycache__/
