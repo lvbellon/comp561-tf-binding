@@ -2,7 +2,7 @@
 
 Context for any Claude session on this repo (Laura and Nathan both use Claude Code).
 Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP561_Project3.1_handoff.md).
-**This file is the current state** (Nov 20, 2026). Where the handoff disagrees, this file wins
+**This file is the current state** (Nov 23, 2026). Where the handoff disagrees, this file wins
 (its section 10 "open items" are done: TF = CTCF, split chosen, Deep DNAshape used).
 
 ## Team and communication
@@ -13,8 +13,8 @@ Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP
 ## Branches
 | Branch | What |
 |---|---|
-| `main` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline (merged from `project2-motif-orientation`, PR #2) |
-| `exp/1-probing`, `exp/2-residual-shape` (builds on exp 1), `exp/3-dnashape-comparison`, `exp/4-core-vs-flanks`, `exp/5-counterfactuals`, `exp/6-shape-redundancy`, `exp/7-tuned-models` | One branch per experiment, all built on `main`. Merge each into `main` with a merge commit (not squash) when it is done |
+| `main` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline, and **all 9 experiments** (each merged with a merge commit) |
+| `exp/<n>-<name>` | One branch per experiment, built on `main`. All 9 are merged; new work: a new branch from `main`, merged back with a merge commit (not squash) |
 
 ## Data and pipeline
 - Inputs in `orig_data/` (hg19.2bit, factorbookMotifPos.txt, factorbookMotifPwm.txt, GM12878 .bed), outputs in `ctcf_data/`. Neither is in git.
@@ -50,15 +50,19 @@ as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1
 |---|---|---|
 | 1 Probing: do HyenaDNA embeddings encode shape? | `exp/1-probing` | **Done** (HyenaDNA-medium, 5,000 sites/class). Yes: linear probe R² 0.80–1.00, MLP probe 0.97–0.99 (≥ local k-mer lookup); peaks at layers 1–2; needs the reverse complement (causal model) |
 | 2 Residual shape: does shape the embeddings miss explain binding? | `exp/2-residual-shape` | **Done** (layer 2). No: embeddings 0.924, + shape 0.925, C − C0 = +0.001 [−0.005, +0.008]; same with an MLP classifier; gradient boosting shows +0.007 but is the weakest model on embeddings (0.906). Shape is redundant with HyenaDNA for CTCF |
-| 3 Pentamer DNAshape vs Deep DNAshape | `exp/3-dnashape-comparison` | Plan only (optional) |
+| 3 Pentamer DNAshape vs Deep DNAshape | `exp/3-dnashape-comparison` | **Done**. Python re-implementation of DNAshapeR's pentamer lookup (MGW, ProT, Roll, HelT; checked against DNAshapeR's example output). The two sources correlate 0.93–0.99; Deep DNAshape's wider context does not help (4 shared features: −0.004 alone, +0.0002 with PWM). Shape adds +0.021 over the PWM score, but only +0.0015–0.0025 on top of 29 bp sequence |
 | 4 Core vs flanks | `exp/4-core-vs-flanks` | **Done (7 bp flanks)**, from the flank values the main pipeline drops (raw `pos/neg_shape_data`, no new Deep DNAshape run). Shape at single positions peaks at motif positions 5–8 (same hotspot as Exp 5). Flank shape adds +0.003 to core shape but nothing on top of 29 bp sequence + core shape (−0.0001 [−0.0004, +0.0003]). The 57 bp version (129 bp windows) is future work |
 | 5 Counterfactuals (DiCE) | `exp/5-counterfactuals` | **Done** (300 unbound test sites, shape-only logistic regression). Most sites flip with **one** shape value changed (greedy; DiCE median 2), always at motif positions 5–8 (Tilt@6, Shear@7, Shear@5). These are base changes in disguise: shear there is 98–100% set by the base, and the changes push toward the consensus C. Counterfactuals do not resemble real bound sites (10 nearest real sites: bound share 0.29 → 0.32) |
 | 6 Shape redundancy (fair comparison, k-mers, learning curve, PWM thirds) | `exp/6-shape-redundancy` | **Done**. Sequence on the same 29 bp beats shape (−0.004 ROC-AUC). Di + trinucleotides beat shape (+0.007), and shape adds only +0.0006 on top of them: shape encodes neighbouring-base interactions, not new information. No small-data advantage. Shape gain on high-PWM sites (+0.019) is exceeded by di + trinucleotides (+0.030) |
-| 7 Tuned MLP + CNN (Nathan's request) and ensemble | `exp/7-tuned-models` | **Running**. Random search (same configs for seq, seq+shape, seq29; no standardization; selection on validation), then best configs retrained with 3 seeds and scored once on test. Ensemble with Nathan's transformer needs its per-site val/test predictions. Tuned MLPs reach ~0.893 val accuracy on every input (Nathan's transformer 0.894): a ceiling for a 15–29 bp window |
-| CNN (Nathan) | – | Nathan's approach. Feed it motif-oriented data (fair comparison with the baseline); optionally reverse-complement augmentation |
+| 7 Tuned MLP + CNN (Nathan's request) | `exp/7-tuned-models` | **Done**. MLP random (20) + Optuna (40 trials per input), CNN Optuna on Colab (30); best configs retrained with 3 seeds, test scored once. Test ROC-AUC 0.965–0.969, accuracy ~0.90. Shape adds ~+0.001 to the core sequence; 7 bp of flank sequence adds 2–3× more; seq29 beats seq+shape for every model. Best val accuracy: MLP on seq 0.8954 (Nathan's transformer, no shape: 0.8952). Per-site val/test predictions saved (an ensemble needs the transformer's) |
+| 8 Sequence context beyond 29 bp | `exp/8-long-context` | **Done** (core ± 500 bp windows). Logistic regression: k-mer counts of 100 bp of context add as much as core shape (+0.0024), 250 bp +0.0031; context alone 0.65–0.67. CNN with a context branch (Colab): no flank size reliably beats the 29 bp model (best 250 bp +0.0008, CI includes 0; 500 bp worse). The ~0.90 ceiling is not a window-size problem |
+| 9 Mathelier et al. 2016 method | `exp/9-mathelier-gbm` | **Done** (xgboost, PWM score + shape, core + flanks). Shape adds +0.047 over the PWM score (reproduces Mathelier), but the 29 bp sequence adds +0.050, and shape on top of PWM + sequence slightly hurts (−0.001). Same ceiling: test ROC-AUC 0.967, accuracy 0.90 |
+
+**Summary across experiments:** shape predicts CTCF binding (alone ≈ the 15 bp core sequence, and well above the PWM score), but it adds at most +0.004 ROC-AUC once sequence is in the model (+0.001–0.002 for tuned models), for every model type (logistic regression, MLP, CNN, gradient boosting, HyenaDNA embeddings); the same amount of extra sequence (flanks, k-mers, context) always matches or beats it.
 
 ## Pitfalls
 - Never run `orient_existing_shapes.py` on files that are already oriented (it refuses), and never reverse-complement again after the pipeline (old `convert_to_pos_strands.py` was removed for this reason).
 - Shape columns are named `<feature>_<position>` (e.g. `mgw_5`, `roll_14`): read them by name, not by position. Base features have 15 positions, step features (shift, slide, rise, tilt, roll, helt) have 14.
-- Experiment caches (`experiments/**/cache/`) are ignored by git; they can be large.
+- Experiment caches (`experiments/**/cache/`, `experiments/**/final_cache/`) and Colab upload data (`colab/`) are ignored by git; they can be large.
+- Colab notebooks (Exp 7 CNN Optuna, Exp 8 CNN) must run on a GPU: Exp 8's notebook stops without one (on CPU each model took hours).
 - Skills for this project are in `.claude/skills/` (scikit-learn, shap, transformers, pysam, statistical-analysis, literature-review, scientific-writing).
