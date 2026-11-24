@@ -44,8 +44,8 @@ notebook reads from Google Drive (`/content/drive/MyDrive/ctcf_data_comp561_proj
 | 2 Transfer learning | pretrained / random weights (5 frozen layers) | 0.8664 / 0.8662 |
 | 3 Multi-task | best joint shape + binding / binding only | 0.8945 / **0.8952** |
 
-**Conclusion:** shape as a training target does not improve binding prediction: pretrained and random
-weights match, and the best transformer is trained on binding only. Same result as Experiments 2–9.
+**Conclusion:** shape predictions from transformer_16 (which is much smaller and faster than Deep DNAshape) increases logistic regression performance (but using an MLP without shapes outperforms this), shape as a training target does not improve binding prediction: pretrained and random
+weights match, and the best transformer is trained on binding only (mutli-task training doesn't help).
 
 **Still to do:** score the final models on the test chromosomes once (ROC-AUC, PR-AUC, accuracy) and save
 per-site test probabilities, so they can join the paired-bootstrap comparisons of the other experiments.
