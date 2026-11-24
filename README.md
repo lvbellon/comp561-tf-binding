@@ -31,9 +31,7 @@ Each class is half of every split. Differences between models are tested with a 
 | Path | What |
 |---|---|
 | `ctcf_dataset.py` | **The single dataset definition**: loads sites, picks negatives, defines the chromosome split. Every script uses it |
-| `readme.txt` | Data pipeline commands, in order (genome → positives and negatives → Deep DNAshape → tables) |
-| `get_*.py`, `integrate_shapes_into_df.py`, `non_binding_samples_ctcf/`, `positive_strand/` | Data pipeline scripts |
-| `orient_existing_shapes.py` | Converts older '+' strand shape files to motif orientation |
+| `pipeline/` | Data pipeline: scripts for positives, negatives and Deep DNAshape input/output, and [`pipeline/README.md`](pipeline/README.md) with the commands in order |
 | `baseline/` | PWM score and logistic regression baselines (`log_reg_baseline.py`); the first MLP (`log_reg1_baseline.ipynb`) and CNN (`conv1.ipynb`) notebooks |
 | `checks/` | Sanity checks: motif orientation (with a leakage test), Deep DNAshape strand symmetry, baseline ablations |
 | `experiments/expN-*/` | One folder per experiment, each with a `README.md` (question, method, how to run, results), the code, and `results/` |
@@ -70,9 +68,9 @@ pip install -r requirements.txt
 | `factorbookMotifPos.txt`, `factorbookMotifPwm.txt` | UCSC hg19 Factorbook tables, provided with the project description |
 | `wgEncodeRegTfbsClusteredV3.GM12878.merged.bed` | GM12878 active regulatory regions, provided with the project description |
 
-**3. Pipeline:** run the commands in [`readme.txt`](readme.txt) from the repository root. Outputs go to
+**3. Pipeline:** run the commands in [`pipeline/README.md`](pipeline/README.md) from the repository root. Outputs go to
 `ctcf_data/` (not in git). The Deep DNAshape step (Li, Chiu & Rohs 2024) runs on Google Colab, on the
-29 bp sequences written by `get_dnashape_input.py`.
+29 bp sequences written by `pipeline/get_dnashape_input.py`.
 
 **4. Baseline and experiments:**
 ```bash

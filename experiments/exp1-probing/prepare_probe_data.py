@@ -9,7 +9,7 @@ sites as the baseline):
     (catches coordinate or orientation bugs);
   - collect the Deep DNAshape targets for the 15 core positions.
 
-Inputs (made by the pipeline, see readme.txt):
+Inputs (made by the pipeline, see pipeline/README.md):
   ctcf_data/pos_data_with_dna_shapes.txt, ctcf_data/neg_data_with_dna_shapes.txt,
   ctcf_data/ctcf_binding_7_leadtrail_pos_in_reg_region_mask.txt, orig_data/hg19.2bit
 Output:
