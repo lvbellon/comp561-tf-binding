@@ -1,7 +1,5 @@
 # Experiment 3: Old vs new shape (pentamer DNAshape vs Deep DNAshape)
 
-**Branch:** `exp/3-dnashape-comparison`
-
 ## Question
 Does flanking-aware shape prediction (Deep DNAshape, 2024) help binding prediction more than the classic
 pentamer lookup (DNAshape, Zhou et al. 2013, the table behind DNAshapeR)?

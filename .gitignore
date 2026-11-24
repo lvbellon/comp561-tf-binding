@@ -5,10 +5,9 @@ colab/
 orig_data/
 ctcf_data/
 
-# Claude Code local files (but share the project skills with the team)
+# Claude Code local files
 claude/
-.claude/*
-!.claude/skills/
+.claude/
 
 # Large genomic file types anywhere in the repo
 *.fa

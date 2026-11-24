@@ -1,20 +1,19 @@
 # CLAUDE.md — COMP 561 Project 3.1: CTCF binding from DNA shape
 
 Context for any Claude session on this repo (Laura and Nathan both use Claude Code).
-Background, papers and the research plan: [`COMP561_Project3.1_handoff.md`](COMP561_Project3.1_handoff.md).
-**This file is the current state** (Nov 23, 2026). Where the handoff disagrees, this file wins
-(its section 10 "open items" are done: TF = CTCF, split chosen, Deep DNAshape used).
+**This file is the current state** (Nov 24, 2026). The project overview for readers is `README.md`.
+(The early planning handoff was removed from the repo; it is in git history before Nov 24, 2026.)
 
 ## Team and communication
 - Team of 2: Laura and Nathan. Due **Dec 4, 2026**. Report: research-paper format.
-- Handoff section 1 describes Laura's preferences: same term for each concept, explain abbreviations
-  in parentheses, prefer tables, English only. Use them for everyone; they keep the report consistent.
+- Writing style for everyone: same term for each concept, explain abbreviations in parentheses, prefer
+  tables, English only. It keeps the report consistent.
 
 ## Branches
 | Branch | What |
 |---|---|
 | `main` | **The working base**: Nathan's project2 pipeline + motif orientation + shared dataset + baseline, and **all 9 experiments** (each merged with a merge commit) |
-| `exp/<n>-<name>` | One branch per experiment, built on `main`. All 9 are merged; new work: a new branch from `main`, merged back with a merge commit (not squash) |
+| `exp/<n>-<name>` | One branch per experiment, built on `main`. All 10 are merged and deleted; new work: a new branch from `main`, merged back with a merge commit (not squash) |
 
 ## Data and pipeline
 - Inputs in `orig_data/` (hg19.2bit, factorbookMotifPos.txt, factorbookMotifPwm.txt, GM12878 .bed), outputs in `ctcf_data/`. Neither is in git.
@@ -45,7 +44,7 @@ Shape alone is as good as the 15 bp core sequence, but adds little on top of it 
 project's central question; Experiment 2 tests it properly. C grid goes up to 100; results are the same
 as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1) gives the same test numbers (accuracy 0.870, ROC-AUC 0.944 on sequence + shape), so the baseline is not "tuned": standardization and C do not matter here.
 
-## Experiments (see each branch's `experiments/<name>/README.md`)
+## Experiments (see each `experiments/<name>/README.md`)
 | # | Branch | Status |
 |---|---|---|
 | 1 Probing: do HyenaDNA embeddings encode shape? | `exp/1-probing` | **Done** (HyenaDNA-medium, 5,000 sites/class). Yes: linear probe R² 0.80–1.00, MLP probe 0.97–0.99 (≥ local k-mer lookup); peaks at layers 1–2; needs the reverse complement (causal model) |
@@ -57,6 +56,7 @@ as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1
 | 7 Tuned MLP + CNN (Nathan's request) | `exp/7-tuned-models` | **Done**. MLP random (20) + Optuna (40 trials per input), CNN Optuna on Colab (30); best configs retrained with 3 seeds, test scored once. Test ROC-AUC 0.965–0.969, accuracy ~0.90. Shape adds ~+0.001 to the core sequence; 7 bp of flank sequence adds 2–3× more; seq29 beats seq+shape for every model. Best val accuracy: MLP on seq 0.8954 (Nathan's transformer, no shape: 0.8952). Per-site val/test predictions saved (an ensemble needs the transformer's) |
 | 8 Sequence context beyond 29 bp | `exp/8-long-context` | **Done** (core ± 500 bp windows). Logistic regression: k-mer counts of 100 bp of context add as much as core shape (+0.0024), 250 bp +0.0031; context alone 0.65–0.67. CNN with a context branch (Colab): no flank size reliably beats the 29 bp model (best 250 bp +0.0008, CI includes 0; 500 bp worse). The ~0.90 ceiling is not a window-size problem |
 | 9 Mathelier et al. 2016 method | `exp/9-mathelier-gbm` | **Done** (xgboost, PWM score + shape, core + flanks). Shape adds +0.047 over the PWM score (reproduces Mathelier), but the 29 bp sequence adds +0.050, and shape on top of PWM + sequence slightly hurts (−0.001). Same ceiling: test ROC-AUC 0.967, accuracy 0.90 |
+| 10 Transformers that learn shape (Nathan) | `exp/10-transformers` | **Done (validation only)**. Shape as a training target: error thresholding 0.69 val accuracy; transfer learning pretrained = random weights (0.8664 vs 0.8662); multi-task best joint 0.8945 vs binding only **0.8952**. Pretraining uses bound sites outside GM12878 regions, training chromosomes only. Test scores and per-site predictions still to come |
 
 **Summary across experiments:** shape predicts CTCF binding (alone ≈ the 15 bp core sequence, and well above the PWM score), but it adds at most +0.004 ROC-AUC once sequence is in the model (+0.001–0.002 for tuned models), for every model type (logistic regression, MLP, CNN, gradient boosting, HyenaDNA embeddings); the same amount of extra sequence (flanks, k-mers, context) always matches or beats it.
 
@@ -65,4 +65,4 @@ as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1
 - Shape columns are named `<feature>_<position>` (e.g. `mgw_5`, `roll_14`): read them by name, not by position. Base features have 15 positions, step features (shift, slide, rise, tilt, roll, helt) have 14.
 - Experiment caches (`experiments/**/cache/`, `experiments/**/final_cache/`) and Colab upload data (`colab/`) are ignored by git; they can be large.
 - Colab notebooks (Exp 7 CNN Optuna, Exp 8 CNN) must run on a GPU: Exp 8's notebook stops without one (on CPU each model took hours).
-- Skills for this project are in `.claude/skills/` (scikit-learn, shap, transformers, pysam, statistical-analysis, literature-review, scientific-writing).
+- `.claude/` is ignored by git (the Claude Code skills used here are local, not part of the project).

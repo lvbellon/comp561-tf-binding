@@ -1,7 +1,5 @@
 # Experiment 8: Does sequence context beyond 29 bp explain CTCF binding?
 
-**Branch:** `exp/8-long-context`
-
 ## Question
 Every tuned model (MLP, CNN, transformer, gradient boosting) stops at about 0.89–0.90 accuracy on the
 15–29 bp window, and shape adds almost nothing to sequence. Related work (DeepSEA, DanQ, Leopard) uses

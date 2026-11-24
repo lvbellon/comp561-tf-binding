@@ -1,6 +1,6 @@
 # Experiment 2: Residual shape (does the shape the model misses explain binding?)
 
-**Priority:** must have. **Branch:** `exp/2-residual-shape`. **Depends on:** Experiment 1 (needs the trained probes).
+**Depends on:** Experiment 1 (needs the trained probes).
 
 ## Question
 Does DNA shape add information for TF binding that the foundation model does not already have?

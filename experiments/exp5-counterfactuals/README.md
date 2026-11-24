@@ -1,7 +1,5 @@
 # Experiment 5: Counterfactuals (what shape change would make a site "bound"?)
 
-**Priority:** should have (pick this one or Experiment 4). **Branch:** `exp/5-counterfactuals`
-
 ## Question
 For an unbound look-alike site, what is the smallest change in DNA shape that makes the model predict "bound"?
 

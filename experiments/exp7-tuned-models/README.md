@@ -1,7 +1,5 @@
 # Experiment 7: Tuned MLP and CNN (sequence vs sequence + shape)
 
-**Branch:** `exp/7-tuned-models`
-
 ## Question
 Nathan's request: with properly tuned non-linear models (MLP, CNN), does shape add to sequence, and what is
 the best score each model can reach? The linear baseline says shape adds little on top of sequence; a

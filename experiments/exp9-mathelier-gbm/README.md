@@ -1,7 +1,5 @@
 # Experiment 9: Mathelier et al. 2016 on our data (PWM + shape, gradient boosting)
 
-**Branch:** `exp/9-mathelier-gbm`
-
 ## Question
 Mathelier et al. ("DNA shape features improve transcription factor binding site predictions in vivo",
 Cell Systems 2016) score each motif hit with a PWM (position weight matrix), add DNA shape features of the
