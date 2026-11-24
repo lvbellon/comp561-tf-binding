@@ -30,7 +30,7 @@ Each class is half of every split. Differences between models are tested with a 
 
 | Path | What |
 |---|---|
-| `ctcf_dataset.py` | **The single dataset definition**: loads sites, picks negatives, defines the chromosome split. Every script uses it |
+| `ctcf_dataset.py` | **The shared dataset loader**: reads the files the pipeline writes, picks the negatives, checks motif orientation and defines the chromosome split. It is not a pipeline step: the baseline, the checks and every experiment import it (`from ctcf_dataset import load_sites, split_of`), so it stays at the root and all results use the same sites |
 | `pipeline/` | Data pipeline: scripts for positives, negatives and Deep DNAshape input/output, and [`pipeline/README.md`](pipeline/README.md) with the commands in order |
 | `baseline/` | PWM score and logistic regression baselines (`log_reg_baseline.py`); the first MLP (`log_reg1_baseline.ipynb`) and CNN (`conv1.ipynb`) notebooks |
 | `checks/` | Sanity checks: motif orientation (with a leakage test), Deep DNAshape strand symmetry, baseline ablations |
