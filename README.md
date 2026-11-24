@@ -51,7 +51,7 @@ Each class is half of every split. Differences between models are tested with a 
 | 7 | [`exp7-tuned-models`](experiments/exp7-tuned-models) | Does shape help tuned MLPs and CNNs? | +0.001–0.002; 7 bp of flank sequence adds 2–3 times more |
 | 8 | [`exp8-long-context`](experiments/exp8-long-context) | Does sequence up to 500 bp around the site help? | Not for the CNN (best +0.0008, CI includes 0) |
 | 9 | [`exp9-mathelier-gbm`](experiments/exp9-mathelier-gbm) | Mathelier et al. 2016 (PWM + shape, gradient boosting) on our data | Reproduced (+0.047), but 29 bp sequence gives more (+0.050) |
-| 10 | [`exp10-transformers`](experiments/exp10-transformers) | Does shape help as a training target (transfer learning, multi-task learning)? | No: the best transformer is trained on binding only |
+| 10 | [`exp10-transformers`](experiments/exp10-transformers) | Does shape help as a training target (transfer learning, multi-task learning)? | No: on test, binding + shape = binding only (ROC-AUC 0.9673 vs 0.9671, +0.0002 [−0.0003, +0.0007]; [`test_eval/`](experiments/exp10-transformers/test_eval)) |
 
 ## How to reproduce
 
