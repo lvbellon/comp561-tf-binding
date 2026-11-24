@@ -85,7 +85,7 @@ def load_sites(shapes=True, check_orientation=True):
         missing = [c for c in META if c not in cols]
         if missing:
             raise ValueError(f"{name} file has no {missing} column(s). These files look like the old "
-                             "'+' strand version: run  python orient_existing_shapes.py  first.")
+                             "'+' strand version: run  python pipeline/orient_existing_shapes.py  first.")
     shp = shape_columns(pd.DataFrame(columns=pos_cols))
     if shapes and shp != shape_columns(pd.DataFrame(columns=neg_cols)):
         raise ValueError("positive and negative files have different shape columns")
@@ -110,7 +110,7 @@ def load_sites(shapes=True, check_orientation=True):
             frac = forward_fraction(sample, pwm)
             if frac < 0.95:
                 raise RuntimeError(f"Only {frac:.0%} of {name} read the motif forward: the data is not in "
-                                   "motif orientation. Run  python orient_existing_shapes.py  first.")
+                                   "motif orientation. Run  python pipeline/orient_existing_shapes.py  first.")
     return df
 
 

@@ -9,12 +9,12 @@ Shear, Buckle, Shift and Tilt. For every '-' site this script:
   - flips the sign of shear, buckle, shift and tilt
 
 Positives use their Factorbook strand. Negatives get the strand where the CTCF PWM scores
-best (same rule as non_binding_samples_ctcf/process_reg_regions_for_negatives.py) as a new
+best (same rule as pipeline/negatives/process_reg_regions_for_negatives.py) as a new
 'strand' column, so both outputs have the same layout as the new pipeline:
   chrom, start, end, score, strand, sequence, shear_1, stretch_1, ...
 
 Usage (from the repo root):
-  python orient_existing_shapes.py
+  python pipeline/orient_existing_shapes.py
 Then point baseline/log_reg1_baseline.ipynb at the two *_motif.txt files
 (or rename them to pos_data_with_dna_shapes.txt / neg_data_with_dna_shapes.txt).
 """

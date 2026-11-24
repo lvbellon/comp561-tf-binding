@@ -17,7 +17,7 @@ Context for any Claude session on this repo (Laura and Nathan both use Claude Co
 
 ## Data and pipeline
 - Inputs in `orig_data/` (hg19.2bit, factorbookMotifPos.txt, factorbookMotifPwm.txt, GM12878 .bed), outputs in `ctcf_data/`. Neither is in git.
-- Run the commands in `readme.txt` from the repo root, in order.
+- Run the commands in `pipeline/README.md` from the repo root, in order (pipeline scripts are in `pipeline/`; `ctcf_dataset.py` stays at the root because everything imports it).
 - TF = **CTCF**, 15 bp core + 7 bp flank on each side (29 bp; Deep DNAshape needs the flanks).
 - Positives: Factorbook CTCF sites fully inside a GM12878 region (mask file). Negatives: top-scoring PWM look-alikes inside GM12878 regions, not overlapping any CTCF site; top-k per chromosome, k = number of positives on that chromosome.
 - **`ctcf_dataset.py` is the single definition of the dataset and split.** Every script must load sites through it (`load_sites()`, `split_of()`), so all results are comparable.
@@ -61,7 +61,7 @@ as with a grid up to 10. A plain default `LogisticRegression()` (no scaling, C=1
 **Summary across experiments:** shape predicts CTCF binding (alone ≈ the 15 bp core sequence, and well above the PWM score), but it adds at most +0.004 ROC-AUC once sequence is in the model (+0.001–0.002 for tuned models), for every model type (logistic regression, MLP, CNN, gradient boosting, HyenaDNA embeddings); the same amount of extra sequence (flanks, k-mers, context) always matches or beats it.
 
 ## Pitfalls
-- Never run `orient_existing_shapes.py` on files that are already oriented (it refuses), and never reverse-complement again after the pipeline (old `convert_to_pos_strands.py` was removed for this reason).
+- Never run `pipeline/orient_existing_shapes.py` on files that are already oriented (it refuses), and never reverse-complement again after the pipeline (old `convert_to_pos_strands.py` was removed for this reason).
 - Shape columns are named `<feature>_<position>` (e.g. `mgw_5`, `roll_14`): read them by name, not by position. Base features have 15 positions, step features (shift, slide, rise, tilt, roll, helt) have 14.
 - Experiment caches (`experiments/**/cache/`, `experiments/**/final_cache/`) and Colab upload data (`colab/`) are ignored by git; they can be large.
 - Colab notebooks (Exp 7 CNN Optuna, Exp 8 CNN) must run on a GPU: Exp 8's notebook stops without one (on CPU each model took hours).
