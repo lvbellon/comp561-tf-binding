@@ -1,7 +1,5 @@
 # Experiment 6: Is DNA shape redundant with sequence?
 
-**Branch:** `exp/6-shape-redundancy`
-
 ## Question
 The baseline shows shape alone ≈ sequence alone (ROC-AUC 0.939 vs 0.940) and shape adds little on top
 (+0.004). Four checks make that claim fair and explain it:

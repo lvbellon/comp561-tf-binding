@@ -1,7 +1,5 @@
 # Experiment 1: Probing (do foundation models encode DNA shape?)
 
-**Priority:** must have. **Branch:** `exp/1-probing`
-
 ## Question
 Do DNA foundation-model embeddings already contain DNA shape information?
 

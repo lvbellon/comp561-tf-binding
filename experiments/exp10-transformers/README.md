@@ -1,6 +1,6 @@
 # Experiment 10: Transformers that learn DNA shape (Nathan)
 
-**Branch:** `exp/10-transformers`. Author: Nathan. Code as shared by Nathan (Nov 24, 2026); the full method
+**Author:** Nathan. Code as shared by Nathan (Nov 24, 2026); the full method
 and results are in the report's Methodology and Results sections.
 
 ## Question

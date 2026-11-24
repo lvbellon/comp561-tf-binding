@@ -1,7 +1,5 @@
 # Experiment 4: Core vs flanks (where does shape matter?)
 
-**Priority:** should have (pick this one or Experiment 5). **Branch:** `exp/4-core-vs-flanks`
-
 ## Question
 Is the shape information that separates bound from unbound sites in the 15 bp core motif, or in the flanking DNA? (Dror et al., *Genome Research* 2015: differences extend far beyond the core.)
 

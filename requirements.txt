@@ -1,0 +1,13 @@
+# Python 3.12. Versions are the ones the results were produced with; newer versions should work.
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+matplotlib>=3.9
+twobitreader>=3.1      # reads hg19.2bit
+intervaltree>=3.1      # region overlaps (negatives, masks)
+torch>=2.3             # MLP, CNN, transformers (Experiments 1, 2, 7, 8, 10)
+transformers>=4.44     # HyenaDNA embeddings (Experiment 1)
+optuna>=4.0            # hyperparameter search (Experiment 7)
+xgboost>=2.1           # gradient boosting (Experiment 9)
+dice-ml>=0.11          # counterfactuals (Experiment 5)
